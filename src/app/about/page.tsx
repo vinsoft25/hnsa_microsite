@@ -5,6 +5,7 @@ import StatCard from '@/components/StatCard';
 import { STATS, PARTNERS } from '@/lib/constants';
 import { Download } from '@/components/Icons';
 import { getAboutPage, getPartners } from '@/lib/api';
+import { getServerLocale } from '@/lib/locale-server';
 
 export const metadata: Metadata = {
   title: 'About the Study',
@@ -18,9 +19,10 @@ const tabs = [
 ];
 
 export default async function AboutPage() {
+  const locale = await getServerLocale();
   const [aboutData, strapiPartners] = await Promise.all([
-    getAboutPage(),
-    getPartners(),
+    getAboutPage(locale),
+    getPartners(undefined, locale),
   ]);
 
   const title = aboutData?.title || 'About the Study';

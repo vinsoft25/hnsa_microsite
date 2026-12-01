@@ -1,9 +1,13 @@
+'use client';
+
 import Link from 'next/link';
 import { FOOTER_LINKS, ORG_NAME } from '@/lib/constants';
 import { ExternalLink } from '@/components/Icons';
+import { useLanguage } from '@/components/LanguageContext';
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const { t } = useLanguage();
 
   return (
     <footer className="bg-[#1A1A1A] text-gray-300">
@@ -21,8 +25,7 @@ export default function Footer() {
           </div>
           <div>
             <p className="text-white text-sm font-medium leading-relaxed max-w-md">
-              <span className="font-bold">{ORG_NAME}</span> shares evidence from HomeNet South Asia&apos;s
-              work with women home-based workers in India and Nepal.
+              <span className="font-bold">{ORG_NAME}</span> {t.footer.tagline}
             </p>
           </div>
         </div>
@@ -31,7 +34,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8">
           {/* Explore */}
           <div>
-            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">Explore</h3>
+            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">{t.footer.columns.explore}</h3>
             <ul className="space-y-2">
               {FOOTER_LINKS.explore.map((link) => (
                 <li key={link.href}>
@@ -45,7 +48,7 @@ export default function Footer() {
 
           {/* Downloads */}
           <div>
-            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">Downloads</h3>
+            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">{t.footer.columns.downloads}</h3>
             <ul className="space-y-2">
               {FOOTER_LINKS.downloads.map((link) => (
                 <li key={link.label}>
@@ -59,7 +62,7 @@ export default function Footer() {
 
           {/* About */}
           <div>
-            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">About</h3>
+            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">{t.footer.columns.about}</h3>
             <ul className="space-y-2">
               {FOOTER_LINKS.about.map((link) => (
                 <li key={link.label}>
@@ -85,7 +88,7 @@ export default function Footer() {
 
           {/* Trust & Safety */}
           <div>
-            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">Trust &amp; safety</h3>
+            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">{t.footer.columns.trust}</h3>
             <ul className="space-y-2">
               {FOOTER_LINKS.trust.map((link) => (
                 <li key={link.label}>
@@ -99,7 +102,7 @@ export default function Footer() {
 
           {/* Get help */}
           <div>
-            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">Get help &amp; contact</h3>
+            <h3 className="text-white text-xs font-bold uppercase tracking-widest mb-3">{t.footer.columns.help}</h3>
             <ul className="space-y-2">
               {FOOTER_LINKS.help.map((link) => (
                 <li key={link.label}>
@@ -123,7 +126,7 @@ export default function Footer() {
             rel="noopener noreferrer"
             className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
           >
-            Back to hnsatrust.org →
+            {t.footer.backLink}
           </a>
         </div>
       </div>
