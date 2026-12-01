@@ -1,87 +1,137 @@
-// Strapi API fetch helpers
+// Strapi API fetch helpers (Strapi v5 compatible with graceful fallback)
 
-const STRAPI_API_URL = process.env.NEXT_PUBLIC_STRAPI_URL
-  ? `${process.env.NEXT_PUBLIC_STRAPI_URL}/api`
-  : 'http://localhost:1337/api';
+export const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
+const STRAPI_API_URL = `${STRAPI_URL}/api`;
+
+export function getStrapiMediaUrl(media: { url?: string } | null | undefined): string | undefined {
+  if (!media?.url) return undefined;
+  if (media.url.startsWith('http')) return media.url;
+  return `${STRAPI_URL}${media.url}`;
+}
 
 async function fetchAPI<T>(
   endpoint: string,
   params: Record<string, string> = {}
-): Promise<T> {
-  const url = new URL(`${STRAPI_API_URL}${endpoint}`);
-  Object.entries(params).forEach(([key, value]) =>
-    url.searchParams.append(key, value)
-  );
+): Promise<T | null> {
+  try {
+    const url = new URL(`${STRAPI_API_URL}${endpoint}`);
+    Object.entries(params).forEach(([key, value]) =>
+      url.searchParams.append(key, value)
+    );
 
-  const res = await fetch(url.toString(), {
-    headers: { 'Content-Type': 'application/json' },
-    next: { revalidate: 60 },
-  });
+    const res = await fetch(url.toString(), {
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+    });
 
-  if (!res.ok) {
-    throw new Error(`API error: ${res.status} ${res.statusText}`);
+    if (!res.ok) {
+      return null;
+    }
+
+    return (await res.json()) as T;
+  } catch {
+    return null;
   }
+}
 
-  return res.json();
+// ── SINGLE TYPES ─────────────────────────────────────────────
+
+export async function getHomePage() {
+  const res = await fetchAPI<{ data: Record<string, any> }>('/home-page', {
+    populate: '*',
+  });
+  return res?.data ?? null;
+}
+
+export async function getAboutPage() {
+  const res = await fetchAPI<{ data: Record<string, any> }>('/about-page', {
+    populate: '*',
+  });
+  return res?.data ?? null;
+}
+
+export async function getGlobalSettings() {
+  const res = await fetchAPI<{ data: Record<string, any> }>('/global-setting', {
+    populate: '*',
+  });
+  return res?.data ?? null;
+}
+
+// ── COLLECTION TYPES ─────────────────────────────────────────
+
+export async function getCustomPage(slug: string) {
+  const res = await fetchAPI<{ data: Record<string, any>[] }>('/pages', {
+    'filters[slug][$eq]': slug,
+    'populate[sections][populate]': '*',
+  });
+  return res?.data?.[0] ?? null;
 }
 
 export async function getStories(params?: Record<string, string>) {
-  return fetchAPI('/stories', {
-    'populate': '*',
-    'sort': 'createdAt:desc',
+  const res = await fetchAPI<{ data: Record<string, any>[] }>('/stories', {
+    populate: '*',
+    sort: 'createdAt:desc',
     ...params,
   });
+  return res?.data ?? [];
 }
 
 export async function getStory(slug: string) {
-  return fetchAPI('/stories', {
+  const res = await fetchAPI<{ data: Record<string, any>[] }>('/stories', {
     'filters[slug][$eq]': slug,
-    'populate': '*',
+    populate: '*',
   });
+  return res?.data?.[0] ?? null;
 }
 
 export async function getPartners(params?: Record<string, string>) {
-  return fetchAPI('/partners', {
-    'populate': '*',
-    'sort': 'name:asc',
+  const res = await fetchAPI<{ data: Record<string, any>[] }>('/partners', {
+    populate: '*',
+    sort: 'name:asc',
     ...params,
   });
+  return res?.data ?? [];
 }
 
 export async function getPartner(slug: string) {
-  return fetchAPI('/partners', {
+  const res = await fetchAPI<{ data: Record<string, any>[] }>('/partners', {
     'filters[slug][$eq]': slug,
-    'populate': '*',
+    populate: '*',
   });
+  return res?.data?.[0] ?? null;
 }
 
 export async function getFindings(stage?: string) {
   const params: Record<string, string> = {
-    'populate': '*',
-    'sort': 'pathway_stage:asc',
+    populate: '*',
+    sort: 'pathway_stage:asc',
   };
   if (stage) {
     params['filters[pathway_stage][$eq]'] = stage;
   }
-  return fetchAPI('/findings', params);
+  const res = await fetchAPI<{ data: Record<string, any>[] }>('/findings', params);
+  return res?.data ?? [];
 }
 
 export async function getCaseStudies() {
-  return fetchAPI('/case-studies', {
-    'populate': '*',
-    'sort': 'title:asc',
+  const res = await fetchAPI<{ data: Record<string, any>[] }>('/case-studies', {
+    populate: '*',
+    sort: 'title:asc',
   });
+  return res?.data ?? [];
 }
 
 export async function getPolicies() {
-  return fetchAPI('/policies', {
-    'populate': '*',
-    'sort': 'audience:asc',
+  const res = await fetchAPI<{ data: Record<string, any>[] }>('/policies', {
+    populate: '*',
+    sort: 'audience:asc',
   });
+  return res?.data ?? [];
 }
 
 export async function getWhatWorks() {
-  return fetchAPI('/what-works', {
-    'populate': '*',
+  const res = await fetchAPI<{ data: Record<string, any>[] }>('/what-works', {
+    populate: '*',
   });
+  return res?.data ?? [];
 }
