@@ -6,6 +6,7 @@ import { LanguageProvider } from '@/components/LanguageContext';
 import { SITE_NAME, SITE_TAGLINE, ORG_NAME } from '@/lib/constants';
 import { getServerLocale } from '@/lib/locale-server';
 import { getLocales } from '@/lib/api';
+import { getTranslationsAsync } from '@/lib/auto-translate';
 
 export const metadata: Metadata = {
   title: {
@@ -22,15 +23,20 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, locales] = await Promise.all([
-    getServerLocale(),
+  const locale = await getServerLocale();
+  const [locales, translations] = await Promise.all([
     getLocales(),
+    getTranslationsAsync(locale),
   ]);
 
   return (
     <html lang={locale}>
       <body className="min-h-screen bg-[#F9F7F4] font-sans text-[#1A1A1A] flex flex-col">
-        <LanguageProvider initialLocale={locale} initialLocales={locales}>
+        <LanguageProvider
+          initialLocale={locale}
+          initialLocales={locales}
+          initialTranslations={translations}
+        >
           {/* <DraftBanner /> */}
           <Header />
           <main className="flex-1">

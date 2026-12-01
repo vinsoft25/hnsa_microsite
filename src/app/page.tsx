@@ -5,7 +5,7 @@ import StoryCard from '@/components/StoryCard';
 import { STATS, PATHWAY_STAGES } from '@/lib/constants';
 import { getHomePage, getStories, getFindings, getStrapiMediaUrl } from '@/lib/api';
 import { getServerLocale } from '@/lib/locale-server';
-import { getTranslations } from '@/lib/i18n';
+import { getTranslationsAsync } from '@/lib/auto-translate';
 
 const fallbackStories = [
   {
@@ -39,7 +39,7 @@ const fallbackStories = [
 
 export default async function HomePage() {
   const locale = await getServerLocale();
-  const t = getTranslations(locale);
+  const t = await getTranslationsAsync(locale);
 
   const [homeData, strapiStories, strapiFindings] = await Promise.all([
     getHomePage(locale),

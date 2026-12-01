@@ -2,13 +2,13 @@
 
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { LocaleOption, DEFAULT_LOCALES, getTranslations } from '@/lib/i18n';
+import { LocaleOption, DEFAULT_LOCALES, getTranslations, TranslationDict } from '@/lib/i18n';
 
 interface LanguageContextValue {
   locale: string;
   locales: LocaleOption[];
   setLocale: (code: string) => void;
-  t: ReturnType<typeof getTranslations>;
+  t: TranslationDict;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
@@ -22,10 +22,12 @@ export function LanguageProvider({
   children,
   initialLocale = 'en',
   initialLocales = DEFAULT_LOCALES,
+  initialTranslations,
 }: {
   children: React.ReactNode;
   initialLocale?: string;
   initialLocales?: LocaleOption[];
+  initialTranslations?: TranslationDict;
 }) {
   const router = useRouter();
   const [locale, setLocaleState] = useState(initialLocale);
@@ -51,7 +53,7 @@ export function LanguageProvider({
         locale,
         locales: initialLocales,
         setLocale,
-        t: getTranslations(locale),
+        t: initialTranslations || getTranslations(locale),
       }}
     >
       {children}
