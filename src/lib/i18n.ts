@@ -277,10 +277,137 @@ const hi: typeof en = {
   },
 };
 
+const ne: typeof en = {
+  draftBannerLead: 'HNSA समीक्षाको लागि मस्यौदा १',
+  draftBannerMid: 'वायरफ्रेम लेआउट र सामग्री मात्र, अन्तिम डिजाइन होइन',
+  draftBannerEnd: '[कोष्ठक] = साझेदारहरूबाट आउने सामग्री',
+  nav: {
+    about: 'अध्ययनको बारेमा',
+    findings: 'मार्ग र निष्कर्षहरू',
+    findingsSub: {
+      findings: 'निष्कर्षहरू',
+      whatWorks: 'के प्रभावकारी छ',
+      recommendations: 'मुख्य सिफारिसहरू',
+    },
+    approaches: 'साझेदार दृष्टिकोणहरू',
+    approachesSub: {
+      india: 'भारत — ४ साझेदार',
+      nepal: 'नेपाल — ३ साझेदार',
+    },
+    stories: 'कथाहरू',
+  },
+  getHelp: 'मद्दत लिनुहोस्',
+  quickExit: 'छिटो बाहिरिनुहोस् ×',
+  quickExitTitle: 'यो साइट तुरुन्तै छोड्नुहोस्',
+  home: {
+    heroTitle: 'गृह-आधारित महिला कामदारहरूमा सुरक्षा र सशक्तिकरण बुझ्दै',
+    heroSubtitle:
+      'पाँच स्थानहरूमा गृह-आधारित महिला कामदारहरूका लागि के परिवर्तन भयो, यो कसरी भयो, र घर तथा कार्यस्थललाई सुरक्षित बनाउन के प्रभावकारी छ।',
+    heroQuote: '[गृह-आधारित महिला कामदारको प्रत्यक्ष भनाइ]',
+    heroQuoteAuthor: 'गृह-आधारित कामदार, [स्थान]',
+    ctaPrimary: 'निष्कर्षहरू हेर्नुहोस्',
+    ctaSecondary: 'प्रतिवेदन डाउनलोड गर्नुहोस्',
+    photoPlaceholder: 'तस्बिर: यहाँ अन्तर्वार्ताको तस्बिर',
+    stats: {
+      locations: 'स्थानहरू',
+      partners: 'साझेदार संस्थाहरू',
+      countries: 'देशहरू',
+      womenSurveyed: 'सर्वेक्षण गरिएका महिलाहरू',
+    },
+    pathwaysHeading: 'परिवर्तन कसरी हुन्छ: परिवर्तनका मार्गहरू',
+    pathwaysSubheading:
+      'पाँचवटै नतिजाहरूमा मापन गरिएको तथ्याङ्क, हाम्रा डिजिटल कथाहरू र मुख्य निष्कर्षहरू।',
+    pathwaysLink: 'भारत र नेपालका निष्कर्षहरू हेर्नुहोस् →',
+    stages: {
+      awareness: { label: 'सचेतना', desc: 'आफ्नो अधिकार र मद्दत पाउने ठाउँ थाहा छ' },
+      confidence: { label: 'आत्मविश्वास', desc: 'हिंसाको विरुद्धमा बोल्न सक्षम महसुस गर्छन्' },
+      reporting: { label: 'रिपोर्टिङ', desc: 'हिंसाको जानकारी दिए वा उजुरी दर्ता गरे' },
+      access_to_services: { label: 'सेवामा पहुँच', desc: 'सहयोग सेवाहरू प्राप्त गरे' },
+      safety_agency: { label: 'सुरक्षा र सशक्तिकरण', desc: 'घर र कार्यस्थलमा अझ सुरक्षित' },
+    },
+    evidenceHeading: 'प्रमाणबाट कार्यतर्फ',
+    evidenceCards: [
+      {
+        title: 'के प्रभावकारी छ',
+        desc: 'सात साझेदारहरूको अनुभवबाट घर र कार्यस्थललाई सुरक्षित बनाउने रणनीतिहरू।',
+        link: '/findings/what-works',
+        linkLabel: 'के प्रभावकारी छ पढ्नुहोस् →',
+      },
+      {
+        title: 'नीतिहरू',
+        desc: 'सरकार, ब्रान्ड, आपूर्ति शृङ्खला र दाताहरूका लागि नीतिगत संक्षिप्त विवरण।',
+        link: '/stories#policies',
+        linkLabel: 'नीतिहरू डाउनलोड गर्नुहोस् →',
+      },
+      {
+        title: 'मुख्य सिफारिसहरू',
+        desc: 'प्रमुख समूहहरूले के कदम चाल्नुपर्छ — भूमिका अनुसार।',
+        link: '/findings/recommendations',
+        linkLabel: 'सिफारिसहरू हेर्नुहोस् →',
+      },
+    ],
+    partnerHeading: 'साझेदार दृष्टिकोणहरू',
+    partnerSubheading:
+      'सात साझेदार, पाँच स्थान — घर र कार्यस्थलमा महिलाहरूसम्म पुग्ने फरक-फरक तरिकाहरू।',
+    mapPlaceholder: 'भारत र नेपालको नक्सा · पाँच स्थानहरू',
+    readLink: 'पढ्नुहोस् →',
+    voicesHeading: 'क्षेत्रका आवाजहरू',
+    voicesSubheading:
+      'उनीहरूकै शब्दमा: घर र कार्यस्थलमा भएको परिवर्तनबारे गृह-आधारित महिला कामदारहरूको अनुभव।',
+    allStories: 'सबै कथाहरू',
+    whoHeading: 'यो कसको लागि हो?',
+    whoCards: [
+      {
+        label: 'दाता र फन्डरहरू',
+        description: 'के प्रभावकारी रह्यो र लगानीको प्रतिफल जान्नुहोस्।',
+        link: '/findings',
+        linkLabel: 'मार्ग र निष्कर्षहरू →',
+      },
+      {
+        label: 'नेटवर्क सदस्यहरू',
+        description: 'साझेदारहरूले सामूहिक दृष्टिकोण कसरी प्रयोग गरे हेर्नुहोस्।',
+        link: '/approaches',
+        linkLabel: 'साझेदार दृष्टिकोणहरू →',
+      },
+      {
+        label: 'अनुसन्धानकर्ताहरू',
+        description: 'पूर्ण कार्यप्रणाली, तथ्याङ्क तालिका र प्रतिवेदन प्राप्त गर्नुहोस्।',
+        link: '/about',
+        linkLabel: 'अध्ययनको बारेमा →',
+      },
+      {
+        label: 'मास्टर प्रशिक्षकहरू',
+        description: 'तालिम निर्देशिका र साझेदार सामग्रीहरू डाउनलोड गर्नुहोस्।',
+        link: '/approaches',
+        linkLabel: 'साझेदार सामग्रीहरू →',
+      },
+    ],
+  },
+  footer: {
+    tagline:
+      'भारत र नेपालमा गृह-आधारित महिला कामदारहरूसँग होमनेट साउथ एसियाको कार्यको प्रमाण साझा गर्दछ।',
+    columns: {
+      explore: 'अन्वेषण गर्नुहोस्',
+      downloads: 'डाउनलोडहरू',
+      about: 'परिचय',
+      trust: 'विश्वास र सुरक्षा',
+      help: 'मद्दत र सम्पर्क',
+    },
+    backLink: 'hnsatrust.org मा फर्कनुहोस् →',
+  },
+};
+
 const dictionaries: Record<string, typeof en> = {
   en,
   hi,
+  ne,
 };
+
+export type TranslationDict = typeof en;
+
+export function hasStaticTranslations(locale: string): boolean {
+  return locale in dictionaries;
+}
 
 export function getTranslations(locale: string): typeof en {
   return dictionaries[locale] || en;
