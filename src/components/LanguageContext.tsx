@@ -4,11 +4,32 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LocaleOption, DEFAULT_LOCALES, getTranslations, TranslationDict } from '@/lib/i18n';
 
+export interface DynamicSubLink {
+  label: string;
+  href: string;
+}
+
+export interface DynamicMenuItem {
+  label: string;
+  href: string;
+  children?: DynamicSubLink[];
+}
+
+export interface DynamicHeaderConfig {
+  logoUrl?: string;
+  menuItems?: DynamicMenuItem[];
+  getHelpLabel?: string;
+  getHelpUrl?: string;
+  quickExitLabel?: string;
+  quickExitUrl?: string;
+}
+
 interface LanguageContextValue {
   locale: string;
   locales: LocaleOption[];
   setLocale: (code: string) => void;
   t: TranslationDict;
+  headerConfig?: DynamicHeaderConfig;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
@@ -23,11 +44,13 @@ export function LanguageProvider({
   initialLocale = 'en',
   initialLocales = DEFAULT_LOCALES,
   initialTranslations,
+  initialHeaderConfig,
 }: {
   children: React.ReactNode;
   initialLocale?: string;
   initialLocales?: LocaleOption[];
   initialTranslations?: TranslationDict;
+  initialHeaderConfig?: DynamicHeaderConfig;
 }) {
   const router = useRouter();
   const [locale, setLocaleState] = useState(initialLocale);
@@ -54,6 +77,7 @@ export function LanguageProvider({
         locales: initialLocales,
         setLocale,
         t: initialTranslations || getTranslations(locale),
+        headerConfig: initialHeaderConfig,
       }}
     >
       {children}

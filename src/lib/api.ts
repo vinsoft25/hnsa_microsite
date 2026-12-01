@@ -74,12 +74,14 @@ export async function getAboutPage(locale = 'en') {
 
 export async function getGlobalSettings(locale = 'en') {
   let res = await fetchAPI<{ data: Record<string, any> }>('/global-setting', {
-    populate: '*',
+    'populate[menu_items][populate]': 'children',
+    'populate[logo]': 'true',
     locale,
   });
   if (!res?.data && locale !== 'en') {
     res = await fetchAPI<{ data: Record<string, any> }>('/global-setting', {
-      populate: '*',
+      'populate[menu_items][populate]': 'children',
+      'populate[logo]': 'true',
       locale: 'en',
     });
   }
