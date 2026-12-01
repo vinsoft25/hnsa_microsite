@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-// import DraftBanner from '@/components/DraftBanner';
+import { LanguageProvider } from '@/components/LanguageContext';
 import { SITE_NAME, SITE_TAGLINE, ORG_NAME } from '@/lib/constants';
+import { getServerLocale } from '@/lib/locale-server';
+import { getLocales } from '@/lib/api';
 
 export const metadata: Metadata = {
   title: {
@@ -19,16 +21,23 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [locale, locales] = await Promise.all([
+    getServerLocale(),
+    getLocales(),
+  ]);
+
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body className="min-h-screen bg-[#F9F7F4] font-sans text-[#1A1A1A] flex flex-col">
-        {/* <DraftBanner /> */}
-        <Header />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <LanguageProvider initialLocale={locale} initialLocales={locales}>
+          {/* <DraftBanner /> */}
+          <Header />
+          <main className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -3,20 +3,46 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { NAV_LINKS } from '@/lib/constants';
 import { ChevronDown, Menu, X } from '@/components/Icons';
+import { useLanguage } from '@/components/LanguageContext';
 
 export default function Header() {
   const pathname = usePathname();
+  const { locale, locales, setLocale, t } = useLanguage();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [langOpen, setLangOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [lang, setLang] = useState('EN');
   const headerRef = useRef<HTMLDivElement>(null);
+
+  const navLinks = [
+    { label: t.nav.about, href: '/about' },
+    {
+      label: t.nav.findings,
+      href: '/findings',
+      children: [
+        { label: t.nav.findingsSub.findings, href: '/findings' },
+        { label: t.nav.findingsSub.whatWorks, href: '/findings/what-works' },
+        { label: t.nav.findingsSub.recommendations, href: '/findings/recommendations' },
+      ],
+    },
+    {
+      label: t.nav.approaches,
+      href: '/approaches',
+      children: [
+        { label: t.nav.approachesSub.india, href: '/approaches/india' },
+        { label: t.nav.approachesSub.nepal, href: '/approaches/nepal' },
+      ],
+    },
+    { label: t.nav.stories, href: '/stories' },
+  ];
+
+  const currentLocaleObj = locales.find((l) => l.code === locale) || locales[0];
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setOpenDropdown(null);
+        setLangOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -44,7 +70,7 @@ export default function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-2.5">
-            {NAV_LINKS.map((link) => {
+            {navLinks.map((link) => {
               const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
                 <div key={link.href} className="relative">
@@ -55,9 +81,10 @@ export default function Header() {
                           ? 'bg-[#9E1830] text-white ring-2 ring-[#C41E3A]/30'
                           : 'bg-[#C41E3A] text-white hover:bg-[#9E1830]'
                       }`}
-                      onClick={() =>
-                        setOpenDropdown(openDropdown === link.href ? null : link.href)
-                      }
+                      onClick={() => {
+                        setLangOpen(false);
+                        setOpenDropdown(openDropdown === link.href ? null : link.href);
+                      }}
                       aria-expanded={openDropdown === link.href}
                     >
                       {link.label}
@@ -109,29 +136,59 @@ export default function Header() {
               href="#get-help"
               className="hidden sm:inline-flex items-center px-4 py-2 bg-[#C41E3A] text-white text-sm font-semibold rounded hover:bg-[#9E1830] transition-colors"
             >
-              Get help
+              {t.getHelp}
             </Link>
 
-            {/* Language Toggle */}
-            <div className="hidden sm:flex items-center gap-1 px-2 py-1 border border-[#E5E0D8] rounded text-sm text-gray-600">
-              <span
-                className={`cursor-pointer px-1 py-0.5 rounded text-xs font-medium transition-colors ${lang === 'EN' ? 'bg-[#C41E3A] text-white' : 'hover:text-[#C41E3A]'}`}
-                onClick={() => setLang('EN')}
-              >EN</span>
-              <span className="text-gray-300">|</span>
-              <span
-                className={`cursor-pointer px-1 py-0.5 rounded text-xs font-medium transition-colors ${lang === 'HI' ? 'bg-[#C41E3A] text-white' : 'hover:text-[#C41E3A]'}`}
-                onClick={() => setLang('HI')}
-              >HI</span>
+            {/* Dynamic Language Dropdown */}
+            <div className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenDropdown(null);
+                  setLangOpen(!langOpen);
+                }}
+                aria-expanded={langOpen}
+                aria-label="Select language"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#E5E0D8] rounded text-sm font-semibold text-gray-700 hover:border-[#C41E3A] hover:text-[#C41E3A] bg-white transition-colors cursor-pointer"
+              >
+                <span>{currentLocaleObj?.short || locale.toUpperCase()}</span>
+                <ChevronDown
+                  size={13}
+                  className={`transition-transform ${langOpen ? 'rotate-180 text-[#C41E3A]' : ''}`}
+                />
+              </button>
+
+              {langOpen && (
+                <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-[#E5E0D8] border-t-2 border-t-[#C41E3A] rounded-b shadow-lg py-1 z-50">
+                  {locales.map((item) => (
+                    <button
+                      key={item.code}
+                      type="button"
+                      onClick={() => {
+                        setLocale(item.code);
+                        setLangOpen(false);
+                      }}
+                      className={`w-full text-left px-3.5 py-2 text-sm flex items-center justify-between transition-colors cursor-pointer ${
+                        locale === item.code
+                          ? 'bg-[#F5E6E9] text-[#C41E3A] font-semibold'
+                          : 'text-[#1A1A1A] hover:bg-[#F9F7F4] hover:text-[#C41E3A]'
+                      }`}
+                    >
+                      <span>{item.name}</span>
+                      <span className="text-xs opacity-70">{item.short}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Quick Exit */}
             <button
               onClick={handleQuickExit}
               className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 border-2 border-[#1A1A1A] text-sm font-semibold rounded hover:bg-[#1A1A1A] hover:text-white transition-colors"
-              title="Leave this site quickly"
+              title={t.quickExitTitle}
             >
-              Quick exit ×
+              {t.quickExit}
             </button>
 
             {/* Mobile hamburger */}
@@ -150,7 +207,7 @@ export default function Header() {
       {mobileOpen && (
         <div className="lg:hidden border-t border-[#E5E0D8] bg-white">
           <div className="px-4 py-3 space-y-1">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <div key={link.href}>
                 <Link
                   href={link.href}
@@ -175,19 +232,43 @@ export default function Header() {
                 )}
               </div>
             ))}
+
+            {/* Mobile Language Selector */}
+            <div className="pt-2 pb-1">
+              <div className="flex flex-wrap gap-2">
+                {locales.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => {
+                      setLocale(item.code);
+                      setMobileOpen(false);
+                    }}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded border ${
+                      locale === item.code
+                        ? 'bg-[#C41E3A] text-white border-[#C41E3A]'
+                        : 'bg-white text-gray-700 border-[#E5E0D8]'
+                    }`}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="pt-3 border-t border-[#E5E0D8] flex flex-col gap-2">
               <Link
                 href="#get-help"
                 className="flex items-center justify-center px-4 py-2 bg-[#C41E3A] text-white text-sm font-semibold rounded"
                 onClick={() => setMobileOpen(false)}
               >
-                Get help
+                {t.getHelp}
               </Link>
               <button
                 onClick={handleQuickExit}
                 className="flex items-center justify-center gap-1 px-3 py-2 border-2 border-[#1A1A1A] text-sm font-semibold rounded"
               >
-                Quick exit ×
+                {t.quickExit}
               </button>
             </div>
           </div>

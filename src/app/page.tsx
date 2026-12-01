@@ -4,6 +4,8 @@ import StatCard from '@/components/StatCard';
 import StoryCard from '@/components/StoryCard';
 import { STATS, PATHWAY_STAGES } from '@/lib/constants';
 import { getHomePage, getStories, getFindings, getStrapiMediaUrl } from '@/lib/api';
+import { getServerLocale } from '@/lib/locale-server';
+import { getTranslations } from '@/lib/i18n';
 
 const fallbackStories = [
   {
@@ -35,50 +37,27 @@ const fallbackStories = [
   },
 ];
 
-const whoIsThisFor = [
-  {
-    label: 'Donors & funders',
-    description: 'Find out what works and the return on investment.',
-    link: '/findings',
-    linkLabel: 'Pathways & Findings →',
-  },
-  {
-    label: 'Network members',
-    description: 'See how partners used collective approaches.',
-    link: '/approaches',
-    linkLabel: 'Partner Approaches →',
-  },
-  {
-    label: 'Researchers',
-    description: 'Get the full methodology, data tables and report.',
-    link: '/about',
-    linkLabel: 'About the Study →',
-  },
-  {
-    label: 'Master trainers',
-    description: 'Download training guides and partner materials.',
-    link: '/approaches',
-    linkLabel: 'Partner materials →',
-  },
-];
-
 export default async function HomePage() {
+  const locale = await getServerLocale();
+  const t = getTranslations(locale);
+
   const [homeData, strapiStories, strapiFindings] = await Promise.all([
-    getHomePage(),
-    getStories({ 'pagination[limit]': '3' }),
-    getFindings(),
+    getHomePage(locale),
+    getStories({ 'pagination[limit]': '3' }, locale),
+    getFindings(undefined, locale),
   ]);
 
-  const heroTitle = homeData?.hero_title || 'Understanding Safety & Agency among Home-Based Women Workers';
-  const heroSubtitle =
-    homeData?.hero_subtitle ||
-    'What changed for women home-based workers in five locations, how it happened, and what works to make home and work safer.';
-  const heroQuote = homeData?.hero_quote || '[Direct quote from a home-based worker]';
-  const heroQuoteAuthor = homeData?.hero_quote_author || 'Home-based worker, [location]';
+  // Use Strapi content if it matches the active locale (or if locale is 'en'); otherwise use localized dictionary
+  const useStrapiText = homeData && (homeData.locale === locale || locale === 'en');
+
+  const heroTitle = (useStrapiText && homeData?.hero_title) || t.home.heroTitle;
+  const heroSubtitle = (useStrapiText && homeData?.hero_subtitle) || t.home.heroSubtitle;
+  const heroQuote = (useStrapiText && homeData?.hero_quote) || t.home.heroQuote;
+  const heroQuoteAuthor = (useStrapiText && homeData?.hero_quote_author) || t.home.heroQuoteAuthor;
   const heroImageUrl = getStrapiMediaUrl(homeData?.hero_image);
-  const ctaPrimaryLabel = homeData?.hero_cta_primary_label || 'Explore the findings';
+  const ctaPrimaryLabel = (useStrapiText && homeData?.hero_cta_primary_label) || t.home.ctaPrimary;
   const ctaPrimaryUrl = homeData?.hero_cta_primary_url || '/findings';
-  const ctaSecondaryLabel = homeData?.hero_cta_secondary_label || 'Download the report';
+  const ctaSecondaryLabel = (useStrapiText && homeData?.hero_cta_secondary_label) || t.home.ctaSecondary;
   const ctaSecondaryUrl = homeData?.hero_cta_secondary_url || '/stories#full-report';
 
   const statLocations = homeData?.stat_locations ?? STATS.locations;
@@ -86,20 +65,14 @@ export default async function HomePage() {
   const statCountries = homeData?.stat_countries ?? STATS.countries;
   const statWomenSurveyed = homeData?.stat_women_surveyed ?? STATS.womenSurveyed;
 
-  const pathwaysHeading = homeData?.pathways_heading || 'How change happens: Pathways to Change';
-  const pathwaysSubheading =
-    homeData?.pathways_subheading ||
-    'The data, listen to our digital stories or three-pager, measured against all five outcomes.';
-  const evidenceHeading = homeData?.evidence_heading || 'From evidence to action';
-  const partnerHeading = homeData?.partner_heading || 'Partner approaches';
-  const partnerSubheading =
-    homeData?.partner_subheading ||
-    'Seven partners, five locations. A different way of reaching women at home and at work.';
-  const voicesHeading = homeData?.voices_heading || 'Voices from the field';
-  const voicesSubheading =
-    homeData?.voices_subheading ||
-    'In their own words: women home-based workers on what changed for them, at home and at work.';
-  const whoHeading = homeData?.who_heading || 'Who is this for?';
+  const pathwaysHeading = (useStrapiText && homeData?.pathways_heading) || t.home.pathwaysHeading;
+  const pathwaysSubheading = (useStrapiText && homeData?.pathways_subheading) || t.home.pathwaysSubheading;
+  const evidenceHeading = (useStrapiText && homeData?.evidence_heading) || t.home.evidenceHeading;
+  const partnerHeading = (useStrapiText && homeData?.partner_heading) || t.home.partnerHeading;
+  const partnerSubheading = (useStrapiText && homeData?.partner_subheading) || t.home.partnerSubheading;
+  const voicesHeading = (useStrapiText && homeData?.voices_heading) || t.home.voicesHeading;
+  const voicesSubheading = (useStrapiText && homeData?.voices_subheading) || t.home.voicesSubheading;
+  const whoHeading = (useStrapiText && homeData?.who_heading) || t.home.whoHeading;
 
   const stories =
     strapiStories.length > 0
@@ -152,7 +125,7 @@ export default async function HomePage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={heroImageUrl} alt={heroTitle} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-sm text-gray-400 italic">Photo: an annotated interview here</span>
+                <span className="text-sm text-gray-400 italic">{t.home.photoPlaceholder}</span>
               )}
             </div>
           </div>
@@ -163,10 +136,10 @@ export default async function HomePage() {
       <section className="bg-white border-b border-[#E5E0D8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 lg:gap-10">
-            <StatCard value={statLocations} label="locations" />
-            <StatCard value={statPartners} label="partner organisations" />
-            <StatCard value={statCountries} label="countries" />
-            <StatCard value={statWomenSurveyed} label="women surveyed" />
+            <StatCard value={statLocations} label={t.home.stats.locations} />
+            <StatCard value={statPartners} label={t.home.stats.partners} />
+            <StatCard value={statCountries} label={t.home.stats.countries} />
+            <StatCard value={statWomenSurveyed} label={t.home.stats.womenSurveyed} />
           </div>
         </div>
       </section>
@@ -185,17 +158,9 @@ export default async function HomePage() {
                   ? `${match.percentage} / 5`
                   : `${match.percentage}%`
                 : '[X%]';
-            const defaultDesc =
-              stage.id === 'awareness'
-                ? 'know their rights and where to get help'
-                : stage.id === 'confidence'
-                ? 'feel able to speak out about violence'
-                : stage.id === 'reporting'
-                ? 'disclosed or reported violence'
-                : stage.id === 'access_to_services'
-                ? 'accessed support services'
-                : 'safer at home and work';
-            const displayDesc = match?.indicator_label || defaultDesc;
+            const stageT = t.home.stages[stage.id as keyof typeof t.home.stages];
+            const useFindingDesc = match && (match.locale === locale || locale === 'en');
+            const displayDesc = (useFindingDesc && match?.indicator_label) || stageT.desc;
 
             return (
               <Link
@@ -207,7 +172,7 @@ export default async function HomePage() {
                   {stage.number}
                 </div>
                 <div className="font-bold text-sm text-gray-900 group-hover:text-[#C41E3A] transition-colors">
-                  {stage.label}
+                  {stageT.label}
                 </div>
                 <div className="text-[#C41E3A] text-2xl font-bold mt-2">{displayValue}</div>
                 <div className="text-xs text-gray-500 mt-1">{displayDesc}</div>
@@ -220,7 +185,7 @@ export default async function HomePage() {
           href="/findings"
           className="text-sm font-semibold text-[#C41E3A] hover:underline underline-offset-2"
         >
-          See the findings for India and Nepal →
+          {t.home.pathwaysLink}
         </Link>
       </section>
 
@@ -229,26 +194,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <h2 className="text-2xl font-bold mb-8">{evidenceHeading}</h2>
           <div className="grid sm:grid-cols-3 gap-6">
-            {[
-              {
-                title: 'What Works',
-                desc: 'Strategies that made home and work safer across seven partners.',
-                link: '/findings/what-works',
-                linkLabel: 'Read what works →',
-              },
-              {
-                title: 'Policies',
-                desc: 'Policy briefs for governments, brands and supply chains, and donors.',
-                link: '/stories#policies',
-                linkLabel: 'Download the briefs →',
-              },
-              {
-                title: 'Key Recommendations',
-                desc: 'What key groups need to do, grouped by who needs to act.',
-                link: '/findings/recommendations',
-                linkLabel: 'See the recommendations →',
-              },
-            ].map((item) => (
+            {t.home.evidenceCards.map((item) => (
               <div key={item.title} className="bg-[#F9F7F4] border border-[#E5E0D8] rounded p-5">
                 <h3 className="font-bold text-lg mb-2">{item.title}</h3>
                 <p className="text-sm text-gray-600 mb-4">{item.desc}</p>
@@ -268,7 +214,7 @@ export default async function HomePage() {
 
         <div className="grid lg:grid-cols-2 gap-8">
           <div className="bg-[#F0EDE8] border border-[#E5E0D8] rounded-lg h-64 flex items-center justify-center">
-            <span className="text-sm text-gray-400 italic">Map of India &amp; Nepal · five locations</span>
+            <span className="text-sm text-gray-400 italic">{t.home.mapPlaceholder}</span>
           </div>
 
           <div className="space-y-3">
@@ -285,7 +231,7 @@ export default async function HomePage() {
                   <div className="text-xs text-gray-500">{loc.partner}</div>
                 </div>
                 <Link href={`/approaches/${loc.slug}`} className="text-xs font-semibold text-[#C41E3A] hover:underline">
-                  Read →
+                  {t.home.readLink}
                 </Link>
               </div>
             ))}
@@ -309,7 +255,7 @@ export default async function HomePage() {
             href="/stories"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#C41E3A] hover:underline"
           >
-            All stories <ArrowRight size={14} />
+            {t.home.allStories} <ArrowRight size={14} />
           </Link>
         </div>
       </section>
@@ -318,7 +264,7 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <h2 className="text-2xl font-bold mb-8">{whoHeading}</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {whoIsThisFor.map((item) => (
+          {t.home.whoCards.map((item) => (
             <div key={item.label} className="bg-white border border-[#E5E0D8] rounded p-5 hover:shadow-sm transition-shadow">
               <h3 className="font-bold text-base mb-2">{item.label}</h3>
               <p className="text-sm text-gray-600 mb-3">{item.description}</p>

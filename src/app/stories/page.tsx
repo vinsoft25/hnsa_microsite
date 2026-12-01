@@ -1,5 +1,6 @@
 import StoriesClient, { StoryItem, CaseStudyItem, PolicyItem } from '@/components/StoriesClient';
 import { getStories, getCaseStudies, getPolicies, getStrapiMediaUrl } from '@/lib/api';
+import { getServerLocale } from '@/lib/locale-server';
 
 const fallbackStories: StoryItem[] = Array.from({ length: 6 }, (_, i) => ({
   id: i + 1,
@@ -31,10 +32,11 @@ const audienceLabels: Record<string, string> = {
 };
 
 export default async function StoriesPage() {
+  const locale = await getServerLocale();
   const [strapiStories, strapiCases, strapiPolicies] = await Promise.all([
-    getStories(),
-    getCaseStudies(),
-    getPolicies(),
+    getStories(undefined, locale),
+    getCaseStudies(locale),
+    getPolicies(locale),
   ]);
 
   const stories: StoryItem[] =

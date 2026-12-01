@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
 import { getWhatWorks } from '@/lib/api';
+import { getServerLocale } from '@/lib/locale-server';
 
 export const metadata: Metadata = {
   title: 'What Works',
@@ -22,7 +23,8 @@ const innerTabs = [
 ];
 
 export default async function WhatWorksPage() {
-  const strapiItems = await getWhatWorks();
+  const locale = await getServerLocale();
+  const strapiItems = await getWhatWorks(locale);
 
   const items =
     strapiItems.length > 0

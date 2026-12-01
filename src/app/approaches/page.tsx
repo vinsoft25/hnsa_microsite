@@ -3,6 +3,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import PartnerCard from '@/components/PartnerCard';
 import { PARTNERS } from '@/lib/constants';
 import { getPartners, getStrapiMediaUrl } from '@/lib/api';
+import { getServerLocale } from '@/lib/locale-server';
 
 export const metadata: Metadata = {
   title: 'Partner Approaches',
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ApproachesPage() {
-  const strapiPartners = await getPartners();
+  const locale = await getServerLocale();
+  const strapiPartners = await getPartners(undefined, locale);
 
   const indiaPartners =
     strapiPartners.length > 0
