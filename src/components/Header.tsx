@@ -4,17 +4,17 @@ import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from '@/components/Icons';
-import { useLanguage } from '@/components/LanguageContext';
+import { useLanguage, DynamicMenuItem } from '@/components/LanguageContext';
 
 export default function Header() {
   const pathname = usePathname();
-  const { locale, locales, setLocale, t } = useLanguage();
+  const { locale, locales, setLocale, t, headerConfig } = useLanguage();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [langOpen, setLangOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLDivElement>(null);
 
-  const navLinks = [
+  const fallbackNavLinks: DynamicMenuItem[] = [
     { label: t.nav.about, href: '/about' },
     {
       label: t.nav.findings,
@@ -36,6 +36,17 @@ export default function Header() {
     { label: t.nav.stories, href: '/stories' },
   ];
 
+  const navLinks =
+    headerConfig?.menuItems && headerConfig.menuItems.length > 0
+      ? headerConfig.menuItems
+      : fallbackNavLinks;
+
+  const logoSrc = headerConfig?.logoUrl || '/images/homenet-logo.webp';
+  const getHelpLabel = headerConfig?.getHelpLabel || t.getHelp;
+  const getHelpUrl = headerConfig?.getHelpUrl || '#get-help';
+  const quickExitLabel = headerConfig?.quickExitLabel || t.quickExit;
+  const quickExitUrl = headerConfig?.quickExitUrl || 'https://www.google.com';
+
   const currentLocaleObj = locales.find((l) => l.code === locale) || locales[0];
 
   useEffect(() => {
@@ -50,7 +61,7 @@ export default function Header() {
   }, []);
 
   const handleQuickExit = () => {
-    window.location.replace('https://www.google.com');
+    window.location.replace(quickExitUrl);
   };
 
   return (
@@ -62,7 +73,7 @@ export default function Header() {
           <Link href="/" className="flex items-center flex-shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/homenet-logo.webp"
+              src={logoSrc}
               alt="HomeNet South Asia"
               className="h-14 w-auto object-contain"
             />
@@ -72,9 +83,10 @@ export default function Header() {
           <nav className="hidden lg:flex items-center gap-2.5">
             {navLinks.map((link) => {
               const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+              const hasChildren = Boolean(link.children && link.children.length > 0);
               return (
-                <div key={link.href} className="relative">
-                  {link.children ? (
+                <div key={`${link.href}-${link.label}`} className="relative">
+                  {hasChildren ? (
                     <button
                       className={`flex items-center gap-1 px-4 py-2 text-sm font-semibold rounded-md transition-colors ${
                         isActive || openDropdown === link.href
@@ -107,11 +119,11 @@ export default function Header() {
                   )}
 
                   {/* Dropdown */}
-                  {link.children && openDropdown === link.href && (
+                  {hasChildren && openDropdown === link.href && (
                     <div className="absolute top-full left-0 mt-1 w-60 bg-white border border-[#E5E0D8] border-t-2 border-t-[#C41E3A] rounded-b shadow-lg py-1 z-50">
-                      {link.children.map((child) => (
+                      {link.children!.map((child) => (
                         <Link
-                          key={child.href}
+                          key={`${child.href}-${child.label}`}
                           href={child.href}
                           className={`block px-4 py-2.5 text-sm transition-colors ${
                             pathname === child.href
@@ -133,10 +145,10 @@ export default function Header() {
           {/* Right Actions */}
           <div className="flex items-center gap-2">
             <Link
-              href="#get-help"
+              href={getHelpUrl}
               className="hidden sm:inline-flex items-center px-4 py-2 bg-[#C41E3A] text-white text-sm font-semibold rounded hover:bg-[#9E1830] transition-colors"
             >
-              {t.getHelp}
+              {getHelpLabel}
             </Link>
 
             {/* Dynamic Language Dropdown */}
@@ -188,7 +200,7 @@ export default function Header() {
               className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 border-2 border-[#1A1A1A] text-sm font-semibold rounded hover:bg-[#1A1A1A] hover:text-white transition-colors"
               title={t.quickExitTitle}
             >
-              {t.quickExit}
+              {quickExitLabel}
             </button>
 
             {/* Mobile hamburger */}
@@ -208,7 +220,7 @@ export default function Header() {
         <div className="lg:hidden border-t border-[#E5E0D8] bg-white">
           <div className="px-4 py-3 space-y-1">
             {navLinks.map((link) => (
-              <div key={link.href}>
+              <div key={`${link.href}-${link.label}`}>
                 <Link
                   href={link.href}
                   className="block px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#C41E3A] hover:bg-gray-50 rounded transition-colors"
@@ -216,11 +228,11 @@ export default function Header() {
                 >
                   {link.label}
                 </Link>
-                {link.children && (
+                {link.children && link.children.length > 0 && (
                   <div className="pl-4 space-y-1">
                     {link.children.map((child) => (
                       <Link
-                        key={child.href}
+                        key={`${child.href}-${child.label}`}
                         href={child.href}
                         className="block px-3 py-1.5 text-sm text-gray-600 hover:text-[#C41E3A] hover:bg-gray-50 rounded transition-colors"
                         onClick={() => setMobileOpen(false)}
@@ -258,17 +270,17 @@ export default function Header() {
 
             <div className="pt-3 border-t border-[#E5E0D8] flex flex-col gap-2">
               <Link
-                href="#get-help"
+                href={getHelpUrl}
                 className="flex items-center justify-center px-4 py-2 bg-[#C41E3A] text-white text-sm font-semibold rounded"
                 onClick={() => setMobileOpen(false)}
               >
-                {t.getHelp}
+                {getHelpLabel}
               </Link>
               <button
                 onClick={handleQuickExit}
                 className="flex items-center justify-center gap-1 px-3 py-2 border-2 border-[#1A1A1A] text-sm font-semibold rounded"
               >
-                {t.quickExit}
+                {quickExitLabel}
               </button>
             </div>
           </div>
