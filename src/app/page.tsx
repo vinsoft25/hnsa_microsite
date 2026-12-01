@@ -47,6 +47,19 @@ export default async function HomePage() {
     getFindings(undefined, locale),
   ]);
 
+  if (!homeData) {
+    return (
+      <section className="max-w-3xl mx-auto px-4 py-20 text-center">
+        <div className="bg-white border border-[#E5E0D8] rounded-lg p-8">
+          <h1 className="text-2xl font-bold text-[#C41E3A] mb-2">CMS Content Unavailable</h1>
+          <p className="text-gray-600 text-sm">
+            Strapi API is offline or <strong>Home Page</strong> is not published yet in Strapi Admin.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   // Use Strapi content if it matches the active locale (or if locale is 'en'); otherwise use localized dictionary
   const useStrapiText = homeData && (homeData.locale === locale || locale === 'en');
 

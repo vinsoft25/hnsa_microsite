@@ -14,37 +14,12 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLDivElement>(null);
 
-  const fallbackNavLinks: DynamicMenuItem[] = [
-    { label: t.nav.about, href: '/about' },
-    {
-      label: t.nav.findings,
-      href: '/findings',
-      children: [
-        { label: t.nav.findingsSub.findings, href: '/findings' },
-        { label: t.nav.findingsSub.whatWorks, href: '/findings/what-works' },
-        { label: t.nav.findingsSub.recommendations, href: '/findings/recommendations' },
-      ],
-    },
-    {
-      label: t.nav.approaches,
-      href: '/approaches',
-      children: [
-        { label: t.nav.approachesSub.india, href: '/approaches/india' },
-        { label: t.nav.approachesSub.nepal, href: '/approaches/nepal' },
-      ],
-    },
-    { label: t.nav.stories, href: '/stories' },
-  ];
-
-  const navLinks =
-    headerConfig?.menuItems && headerConfig.menuItems.length > 0
-      ? headerConfig.menuItems
-      : fallbackNavLinks;
+  const navLinks: DynamicMenuItem[] = headerConfig?.menuItems || [];
 
   const logoSrc = headerConfig?.logoUrl || '/images/homenet-logo.webp';
-  const getHelpLabel = headerConfig?.getHelpLabel || t.getHelp;
+  const getHelpLabel = headerConfig?.getHelpLabel;
   const getHelpUrl = headerConfig?.getHelpUrl || '#get-help';
-  const quickExitLabel = headerConfig?.quickExitLabel || t.quickExit;
+  const quickExitLabel = headerConfig?.quickExitLabel;
   const quickExitUrl = headerConfig?.quickExitUrl || 'https://www.google.com';
 
   const currentLocaleObj = locales.find((l) => l.code === locale) || locales[0];
@@ -144,12 +119,14 @@ export default function Header() {
 
           {/* Right Actions */}
           <div className="flex items-center gap-2">
-            <Link
-              href={getHelpUrl}
-              className="hidden sm:inline-flex items-center px-4 py-2 bg-[#C41E3A] text-white text-sm font-semibold rounded hover:bg-[#9E1830] transition-colors"
-            >
-              {getHelpLabel}
-            </Link>
+            {getHelpLabel && (
+              <Link
+                href={getHelpUrl}
+                className="hidden sm:inline-flex items-center px-4 py-2 bg-[#C41E3A] text-white text-sm font-semibold rounded hover:bg-[#9E1830] transition-colors"
+              >
+                {getHelpLabel}
+              </Link>
+            )}
 
             {/* Dynamic Language Dropdown */}
             <div className="relative hidden sm:block">
@@ -195,13 +172,15 @@ export default function Header() {
             </div>
 
             {/* Quick Exit */}
-            <button
-              onClick={handleQuickExit}
-              className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 border-2 border-[#1A1A1A] text-sm font-semibold rounded hover:bg-[#1A1A1A] hover:text-white transition-colors"
-              title={t.quickExitTitle}
-            >
-              {quickExitLabel}
-            </button>
+            {quickExitLabel && (
+              <button
+                onClick={handleQuickExit}
+                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 border-2 border-[#1A1A1A] text-sm font-semibold rounded hover:bg-[#1A1A1A] hover:text-white transition-colors"
+                title={t.quickExitTitle}
+              >
+                {quickExitLabel}
+              </button>
+            )}
 
             {/* Mobile hamburger */}
             <button
