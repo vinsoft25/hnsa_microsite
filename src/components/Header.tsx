@@ -2,10 +2,12 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { NAV_LINKS } from '@/lib/constants';
 import { ChevronDown, Menu, X } from '@/components/Icons';
 
 export default function Header() {
+  const pathname = usePathname();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [lang, setLang] = useState('EN');
@@ -28,7 +30,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-[#E5E0D8] shadow-sm" ref={headerRef}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-20">
 
           {/* Logo */}
           <Link href="/" className="flex items-center flex-shrink-0">
@@ -36,58 +38,69 @@ export default function Header() {
             <img
               src="/images/homenet-logo.webp"
               alt="HomeNet South Asia"
-              className="h-11 w-auto object-contain"
+              className="h-14 w-auto object-contain"
             />
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
-            {NAV_LINKS.map((link) => (
-              <div key={link.href} className="relative">
-                {link.children ? (
-                  <button
-                    className={`flex items-center gap-1 px-3 py-2 text-sm font-medium rounded transition-colors ${
-                      openDropdown === link.href
-                        ? 'text-[#C41E3A] bg-[#F5E6E9]'
-                        : 'text-gray-700 hover:text-[#C41E3A] hover:bg-gray-50'
-                    }`}
-                    onClick={() =>
-                      setOpenDropdown(openDropdown === link.href ? null : link.href)
-                    }
-                    aria-expanded={openDropdown === link.href}
-                  >
-                    {link.label}
-                    <ChevronDown
-                      size={14}
-                      className={`transition-transform ${openDropdown === link.href ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                ) : (
-                  <Link
-                    href={link.href}
-                    className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#C41E3A] hover:bg-gray-50 rounded transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                )}
+          <nav className="hidden lg:flex items-center gap-2.5">
+            {NAV_LINKS.map((link) => {
+              const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+              return (
+                <div key={link.href} className="relative">
+                  {link.children ? (
+                    <button
+                      className={`flex items-center gap-1 px-4 py-2 text-sm font-semibold rounded-md transition-colors ${
+                        isActive || openDropdown === link.href
+                          ? 'bg-[#9E1830] text-white ring-2 ring-[#C41E3A]/30'
+                          : 'bg-[#C41E3A] text-white hover:bg-[#9E1830]'
+                      }`}
+                      onClick={() =>
+                        setOpenDropdown(openDropdown === link.href ? null : link.href)
+                      }
+                      aria-expanded={openDropdown === link.href}
+                    >
+                      {link.label}
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform text-white ${openDropdown === link.href ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  ) : (
+                    <Link
+                      href={link.href}
+                      className={`inline-flex items-center px-4 py-2 text-sm font-semibold rounded-md transition-colors ${
+                        isActive
+                          ? 'bg-[#9E1830] text-white ring-2 ring-[#C41E3A]/30'
+                          : 'bg-[#C41E3A] text-white hover:bg-[#9E1830]'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  )}
 
-                {/* Dropdown */}
-                {link.children && openDropdown === link.href && (
-                  <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-[#E5E0D8] rounded shadow-lg py-1 z-50">
-                    {link.children.map((child) => (
-                      <Link
-                        key={child.href}
-                        href={child.href}
-                        className="block px-4 py-2 text-sm text-gray-700 hover:text-[#C41E3A] hover:bg-[#F9F7F4] transition-colors"
-                        onClick={() => setOpenDropdown(null)}
-                      >
-                        {child.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+                  {/* Dropdown */}
+                  {link.children && openDropdown === link.href && (
+                    <div className="absolute top-full left-0 mt-1 w-60 bg-white border border-[#E5E0D8] border-t-2 border-t-[#C41E3A] rounded-b shadow-lg py-1 z-50">
+                      {link.children.map((child) => (
+                        <Link
+                          key={child.href}
+                          href={child.href}
+                          className={`block px-4 py-2.5 text-sm transition-colors ${
+                            pathname === child.href
+                              ? 'text-[#C41E3A] font-semibold bg-[#F5E6E9]/60'
+                              : 'text-[#1A1A1A] hover:text-[#C41E3A] hover:bg-[#F9F7F4]'
+                          }`}
+                          onClick={() => setOpenDropdown(null)}
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </nav>
 
           {/* Right Actions */}

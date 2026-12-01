@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import DraftBanner from '@/components/DraftBanner';
+// import DraftBanner from '@/components/DraftBanner';
 import { SITE_NAME, SITE_TAGLINE, ORG_NAME } from '@/lib/constants';
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="min-h-screen bg-[#F9F7F4] font-sans text-[#1A1A1A] flex flex-col">
-        <DraftBanner />
+        {/* <DraftBanner /> */}
         <Header />
         <main className="flex-1">
           {children}
