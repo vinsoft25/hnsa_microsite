@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
 import StatCard from '@/components/StatCard';
-import { STATS, PARTNERS } from '@/lib/constants';
 import { Download } from '@/components/Icons';
-import { getAboutPage, getPartners } from '@/lib/api';
+import { getAboutPage, getPartners, getStrapiMediaUrl } from '@/lib/api';
 import { getServerLocale } from '@/lib/locale-server';
 
 export const metadata: Metadata = {
@@ -25,29 +24,34 @@ export default async function AboutPage() {
     getPartners(undefined, locale),
   ]);
 
-  const title = aboutData?.title || 'About the Study';
-  const subtitle =
-    aboutData?.subtitle ||
-    "An evaluation of HomeNet South Asia's programme on violence against women home-based workers in India and Nepal, now in its second year.";
-  const overviewHeading = aboutData?.overview_heading || 'Programme overview';
-  const overviewContent = aboutData?.overview_content;
-  const evaluationHeading = aboutData?.evaluation_heading || 'Evaluation design & methods';
-  const evaluationSubtitle =
-    aboutData?.evaluation_subtitle ||
-    'A mixed-methods design that combines a survey with conversations with women, their families, partners and local officials.';
+  if (!aboutData) {
+    return (
+      <section className="max-w-3xl mx-auto px-4 py-20 text-center">
+        <div className="bg-white border border-[#E5E0D8] rounded-lg p-8">
+          <h1 className="text-2xl font-bold text-[#C41E3A] mb-2">About Page Content Unavailable</h1>
+          <p className="text-gray-600 text-sm">
+            Strapi API is offline or <strong>About Page</strong> is not published yet under{' '}
+            <strong>Content Manager → SINGLE TYPES → About Page</strong>.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
-  const partnersList =
-    strapiPartners.length > 0
-      ? strapiPartners.map((p) => ({
-          name: p.name,
-          location: p.location,
-          country: p.country,
-          slug: p.slug,
-        }))
-      : [
-          ...PARTNERS.india.map((p) => ({ ...p, country: 'India' })),
-          ...PARTNERS.nepal.map((p) => ({ ...p, country: 'Nepal' })),
-        ];
+  const title = aboutData.title || 'About the Study';
+  const subtitle = aboutData.subtitle || '';
+  const overviewHeading = aboutData.overview_heading || 'Programme overview';
+  const overviewContent = aboutData.overview_content;
+  const evaluationHeading = aboutData.evaluation_heading || 'Evaluation design & methods';
+  const evaluationSubtitle = aboutData.evaluation_subtitle || '';
+  const mapUrl = getStrapiMediaUrl(aboutData.study_map_image);
+
+  const partnersList = strapiPartners.map((p) => ({
+    name: p.name,
+    location: p.location,
+    country: p.country,
+    slug: p.slug,
+  }));
 
   return (
     <div className="bg-[#F9F7F4]">
@@ -56,7 +60,7 @@ export default async function AboutPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Breadcrumb items={[{ label: title }]} />
           <h1 className="text-4xl font-bold mb-3">{title}</h1>
-          <p className="text-gray-600 max-w-2xl mb-6">{subtitle}</p>
+          {subtitle && <p className="text-gray-600 max-w-2xl mb-6">{subtitle}</p>}
           <div className="flex flex-wrap gap-2">
             {tabs.map((tab) => (
               <a
@@ -77,22 +81,15 @@ export default async function AboutPage() {
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
               <h2 className="text-2xl font-bold mb-5">{overviewHeading}</h2>
-              <div className="prose max-w-none text-gray-700 space-y-4">
-                {overviewContent ? (
-                  <div className="whitespace-pre-line">{overviewContent}</div>
-                ) : (
-                  <>
-                    <p>
-                      [Two or three paragraphs: who home-based workers are, the violence they face at
-                      home and at work, and what the programme set out to do.]
-                    </p>
-                    <p>
-                      [What the programme aims to improve: awareness of rights, access to support
-                      services, reporting of violence, and women&apos;s agency and collective strength.]
-                    </p>
-                  </>
-                )}
-              </div>
+              {overviewContent ? (
+                <div className="prose max-w-none text-gray-700 space-y-4 whitespace-pre-line">
+                  {overviewContent}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-400 italic">
+                  Add <code>overview_content</code> under <strong>Content Manager → About Page</strong> in Strapi Admin.
+                </p>
+              )}
             </div>
 
             {/* At a glance card */}
@@ -102,25 +99,23 @@ export default async function AboutPage() {
                 <dl className="space-y-3 text-sm">
                   <div className="flex flex-col">
                     <dt className="font-semibold text-gray-900">Countries:</dt>
-                    <dd className="text-gray-600">{aboutData?.glance_countries || 'India, Nepal'}</dd>
+                    <dd className="text-gray-600">{aboutData.glance_countries || '—'}</dd>
                   </div>
                   <div className="flex flex-col">
                     <dt className="font-semibold text-gray-900">Locations:</dt>
-                    <dd className="text-gray-600">
-                      {aboutData?.glance_locations || 'Ahmedabad, Delhi, Bihar, Tiruppur, Kathmandu Valley'}
-                    </dd>
+                    <dd className="text-gray-600">{aboutData.glance_locations || '—'}</dd>
                   </div>
                   <div className="flex flex-col">
                     <dt className="font-semibold text-gray-900">Partners:</dt>
-                    <dd className="text-gray-600">{aboutData?.glance_partners || STATS.partners}</dd>
+                    <dd className="text-gray-600">{aboutData.glance_partners || '—'}</dd>
                   </div>
                   <div className="flex flex-col">
                     <dt className="font-semibold text-gray-900">Programme year:</dt>
-                    <dd className="text-gray-600">{aboutData?.glance_year || 'Year 2'}</dd>
+                    <dd className="text-gray-600">{aboutData.glance_year || '—'}</dd>
                   </div>
                   <div className="flex flex-col">
                     <dt className="font-semibold text-gray-900">Evaluation by:</dt>
-                    <dd className="text-gray-600">{aboutData?.glance_evaluation_by || 'BridgeBounds'}</dd>
+                    <dd className="text-gray-600">{aboutData.glance_evaluation_by || '—'}</dd>
                   </div>
                 </dl>
               </div>
@@ -133,26 +128,29 @@ export default async function AboutPage() {
         {/* ── EVALUATION DESIGN ───────────────────────────────── */}
         <section id="evaluation-design">
           <h2 className="text-2xl font-bold mb-3">{evaluationHeading}</h2>
-          <p className="text-gray-600 mb-8 max-w-2xl">{evaluationSubtitle}</p>
+          {evaluationSubtitle && <p className="text-gray-600 mb-8 max-w-2xl">{evaluationSubtitle}</p>}
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 mb-8">
-            <StatCard value={aboutData?.women_surveyed ?? STATS.womenSurveyed} label="women surveyed" />
-            <StatCard value={aboutData?.focus_groups ?? STATS.focusGroups} label="focus group discussions" />
+            <StatCard value={aboutData.women_surveyed ?? 0} label="women surveyed" />
+            <StatCard value={aboutData.focus_groups ?? 0} label="focus group discussions" />
             <StatCard
-              value={aboutData?.in_depth_interviews || `~${STATS.inDepthInterviews}`}
+              value={aboutData.in_depth_interviews || '0'}
               label="in-depth interviews, including male household members"
             />
             <StatCard
-              value={aboutData?.key_informant_interviews || STATS.keyInformantInterviews}
+              value={aboutData.key_informant_interviews || '0'}
               label="key informant interviews"
             />
           </div>
 
-          <div className="bg-white border border-[#E5E0D8] rounded p-5 mb-5">
-            <button className="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-[#C41E3A] transition-colors w-full text-left">
-              <span>▶</span> More on the approach: Pathways to Change analysis, partner questionnaire, comparing models
-            </button>
-          </div>
+          <details className="bg-white border border-[#E5E0D8] rounded p-5 mb-5">
+            <summary className="text-sm font-semibold text-gray-700 hover:text-[#C41E3A] cursor-pointer">
+              {aboutData.methodology_title || 'More on the approach: Pathways to Change analysis, partner questionnaire, comparing models'}
+            </summary>
+            <div className="mt-3 pt-3 border-t border-[#E5E0D8] text-sm text-gray-600 whitespace-pre-line">
+              {aboutData.methodology_details || 'Add methodology_details in Strapi Content Manager → About Page.'}
+            </div>
+          </details>
 
           <Link
             href="/stories#full-report"
@@ -170,33 +168,44 @@ export default async function AboutPage() {
           <h2 className="text-2xl font-bold mb-8">Study locations</h2>
 
           <div className="grid lg:grid-cols-2 gap-8">
-            <div className="bg-[#F0EDE8] border border-[#E5E0D8] rounded-lg h-72 flex items-center justify-center">
-              <span className="text-sm text-gray-400 italic">Map of India &amp; Nepal · five locations</span>
+            <div className="bg-[#F0EDE8] border border-[#E5E0D8] rounded-lg h-72 flex items-center justify-center overflow-hidden">
+              {mapUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={mapUrl} alt="Study locations map" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-sm text-gray-400 italic">Upload study_map_image in About Page</span>
+              )}
             </div>
 
             <div className="overflow-x-auto">
-              <table>
-                <thead>
-                  <tr className="text-left border-b border-[#E5E0D8]">
-                    <th className="pb-3 pr-4 text-sm font-semibold text-gray-700">Partner</th>
-                    <th className="pb-3 pr-4 text-sm font-semibold text-gray-700">Location</th>
-                    <th className="pb-3 text-sm font-semibold text-gray-700">Country</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {partnersList.map((partner) => (
-                    <tr key={partner.slug} className="border-b border-[#E5E0D8] last:border-0 hover:bg-white transition-colors">
-                      <td className="py-3 pr-4">
-                        <Link href={`/approaches/${partner.slug}`} className="text-[#C41E3A] hover:underline font-medium text-sm">
-                          {partner.name}
-                        </Link>
-                      </td>
-                      <td className="py-3 pr-4 text-sm text-gray-700">{partner.location}</td>
-                      <td className="py-3 text-sm text-gray-700">{partner.country}</td>
+              {partnersList.length > 0 ? (
+                <table>
+                  <thead>
+                    <tr className="text-left border-b border-[#E5E0D8]">
+                      <th className="pb-3 pr-4 text-sm font-semibold text-gray-700">Partner</th>
+                      <th className="pb-3 pr-4 text-sm font-semibold text-gray-700">Location</th>
+                      <th className="pb-3 text-sm font-semibold text-gray-700">Country</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {partnersList.map((partner) => (
+                      <tr key={partner.slug} className="border-b border-[#E5E0D8] last:border-0 hover:bg-white transition-colors">
+                        <td className="py-3 pr-4">
+                          <Link href={`/approaches/${partner.slug}`} className="text-[#C41E3A] hover:underline font-medium text-sm">
+                            {partner.name}
+                          </Link>
+                        </td>
+                        <td className="py-3 pr-4 text-sm text-gray-700">{partner.location}</td>
+                        <td className="py-3 text-sm text-gray-700">{partner.country}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="text-sm text-gray-500 italic">
+                  Add and publish Partners under <strong>Content Manager → Partner</strong>.
+                </p>
+              )}
             </div>
           </div>
         </section>
