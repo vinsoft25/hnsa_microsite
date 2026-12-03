@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Breadcrumb from '@/components/Breadcrumb';
 import PartnerCard from '@/components/PartnerCard';
-import { PARTNERS } from '@/lib/constants';
 import { getPartners, getStrapiMediaUrl } from '@/lib/api';
 import { getServerLocale } from '@/lib/locale-server';
 
@@ -14,15 +13,8 @@ export default async function ApproachesPage() {
   const locale = await getServerLocale();
   const strapiPartners = await getPartners(undefined, locale);
 
-  const indiaPartners =
-    strapiPartners.length > 0
-      ? strapiPartners.filter((p) => p.country === 'India')
-      : PARTNERS.india.map((p) => ({ ...p, country: 'India', summary: '[One-line summary of the approach]', logo: null }));
-
-  const nepalPartners =
-    strapiPartners.length > 0
-      ? strapiPartners.filter((p) => p.country === 'Nepal')
-      : PARTNERS.nepal.map((p) => ({ ...p, country: 'Nepal', summary: '[One-line summary of the approach]', logo: null }));
+  const indiaPartners = strapiPartners.filter((p) => p.country === 'India');
+  const nepalPartners = strapiPartners.filter((p) => p.country === 'Nepal');
 
   return (
     <div className="bg-[#F9F7F4]">
@@ -47,47 +39,66 @@ export default async function ApproachesPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-14">
-        {/* ── INDIA ─────────────────────────────────────────── */}
-        <section id="india">
-          <h2 className="text-2xl font-bold mb-1">India</h2>
-          <p className="text-gray-500 text-sm mb-6">Four partners in Ahmedabad, Delhi, Bihar and Tiruppur</p>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {indiaPartners.map((partner) => (
-              <PartnerCard
-                key={partner.slug}
-                name={partner.name}
-                location={partner.location}
-                country="India"
-                slug={partner.slug}
-                summary={partner.summary || '[One-line summary of the approach]'}
-                logoUrl={getStrapiMediaUrl(partner.logo)}
-              />
-            ))}
+        {strapiPartners.length === 0 ? (
+          <div className="bg-white border border-[#E5E0D8] rounded p-8 text-center">
+            <h2 className="text-lg font-bold text-[#C41E3A] mb-1">No Partners Published Yet</h2>
+            <p className="text-sm text-gray-600">
+              Add and publish entries under <strong>Content Manager → Partner</strong> in Strapi Admin.
+            </p>
           </div>
-        </section>
+        ) : (
+          <>
+            {/* ── INDIA ─────────────────────────────────────────── */}
+            <section id="india">
+              <h2 className="text-2xl font-bold mb-1">India</h2>
+              <p className="text-gray-500 text-sm mb-6">Partners in India</p>
 
-        <div className="border-t border-[#E5E0D8]" />
+              {indiaPartners.length > 0 ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {indiaPartners.map((partner) => (
+                    <PartnerCard
+                      key={partner.slug}
+                      name={partner.name}
+                      location={partner.location}
+                      country="India"
+                      slug={partner.slug}
+                      summary={partner.summary || ''}
+                      logoUrl={getStrapiMediaUrl(partner.logo)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 italic">No India partners published yet.</p>
+              )}
+            </section>
 
-        {/* ── NEPAL ─────────────────────────────────────────── */}
-        <section id="nepal">
-          <h2 className="text-2xl font-bold mb-1">Nepal</h2>
-          <p className="text-gray-500 text-sm mb-6">Three partners in the Kathmandu Valley</p>
+            <div className="border-t border-[#E5E0D8]" />
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {nepalPartners.map((partner) => (
-              <PartnerCard
-                key={partner.slug}
-                name={partner.name}
-                location={partner.location}
-                country="Nepal"
-                slug={partner.slug}
-                summary={partner.summary || '[One-line summary of the approach]'}
-                logoUrl={getStrapiMediaUrl(partner.logo)}
-              />
-            ))}
-          </div>
-        </section>
+            {/* ── NEPAL ─────────────────────────────────────────── */}
+            <section id="nepal">
+              <h2 className="text-2xl font-bold mb-1">Nepal</h2>
+              <p className="text-gray-500 text-sm mb-6">Partners in Nepal</p>
+
+              {nepalPartners.length > 0 ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {nepalPartners.map((partner) => (
+                    <PartnerCard
+                      key={partner.slug}
+                      name={partner.name}
+                      location={partner.location}
+                      country="Nepal"
+                      slug={partner.slug}
+                      summary={partner.summary || ''}
+                      logoUrl={getStrapiMediaUrl(partner.logo)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 italic">No Nepal partners published yet.</p>
+              )}
+            </section>
+          </>
+        )}
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import { ArrowRight, Download } from '@/components/Icons';
 import StatCard from '@/components/StatCard';
 import StoryCard from '@/components/StoryCard';
 import { STATS, PATHWAY_STAGES } from '@/lib/constants';
-import { getHomePage, getStories, getFindings, getStrapiMediaUrl } from '@/lib/api';
+import { getHomePage, getStories, getFindings, getPartners, getStrapiMediaUrl } from '@/lib/api';
 import { getServerLocale } from '@/lib/locale-server';
 import { getTranslationsAsync } from '@/lib/auto-translate';
 
@@ -41,10 +41,11 @@ export default async function HomePage() {
   const locale = await getServerLocale();
   const t = await getTranslationsAsync(locale);
 
-  const [homeData, strapiStories, strapiFindings] = await Promise.all([
+  const [homeData, strapiStories, strapiFindings, strapiPartners] = await Promise.all([
     getHomePage(locale),
     getStories({ 'pagination[limit]': '3' }, locale),
     getFindings(undefined, locale),
+    getPartners(undefined, locale),
   ]);
 
   if (!homeData) {
@@ -83,6 +84,24 @@ export default async function HomePage() {
   const evidenceHeading = (useStrapiText && homeData?.evidence_heading) || t.home.evidenceHeading;
   const partnerHeading = (useStrapiText && homeData?.partner_heading) || t.home.partnerHeading;
   const partnerSubheading = (useStrapiText && homeData?.partner_subheading) || t.home.partnerSubheading;
+  const partnerMapUrl = getStrapiMediaUrl(homeData?.partner_map_image);
+
+  // Group Strapi partners by location
+  const locationMap = new Map<string, { label: string; partners: string[]; slug: string }>();
+  for (const p of strapiPartners) {
+    const key = String(p.location || p.country || 'Unknown');
+    const existing = locationMap.get(key);
+    if (existing) {
+      existing.partners.push(String(p.name));
+    } else {
+      locationMap.set(key, {
+        label: p.country ? `${key}, ${p.country}` : key,
+        partners: [String(p.name)],
+        slug: String(p.slug),
+      });
+    }
+  }
+  const groupedLocations = Array.from(locationMap.values());
   const voicesHeading = (useStrapiText && homeData?.voices_heading) || t.home.voicesHeading;
   const voicesSubheading = (useStrapiText && homeData?.voices_subheading) || t.home.voicesSubheading;
   const whoHeading = (useStrapiText && homeData?.who_heading) || t.home.whoHeading;
@@ -242,28 +261,33 @@ export default async function HomePage() {
         <p className="text-gray-600 mb-8 text-sm">{partnerSubheading}</p>
 
         <div className="grid lg:grid-cols-2 gap-8">
-          <div className="bg-[#F0EDE8] border border-[#E5E0D8] rounded-lg h-64 flex items-center justify-center">
-            <span className="text-sm text-gray-400 italic">{t.home.mapPlaceholder}</span>
+          <div className="bg-[#F0EDE8] border border-[#E5E0D8] rounded-lg h-64 flex items-center justify-center overflow-hidden relative">
+            {partnerMapUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={partnerMapUrl} alt={partnerHeading} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-sm text-gray-400 italic">{t.home.mapPlaceholder}</span>
+            )}
           </div>
 
           <div className="space-y-3">
-            {[
-              { label: 'Ahmedabad, Gujarat', partner: 'IASEW', slug: 'iasew' },
-              { label: 'Delhi', partner: 'SEWA Bharat', slug: 'sewa-bharat-delhi' },
-              { label: 'Bihar', partner: 'SEWA Bharat', slug: 'sewa-bharat-bihar' },
-              { label: 'Tiruppur, Tamil Nadu', partner: 'SAVE', slug: 'save' },
-              { label: 'Kathmandu Valley, Nepal', partner: 'SABAH, SAATHI, WHR', slug: 'sabah-nepal' },
-            ].map((loc) => (
-              <div key={loc.label} className="flex items-center justify-between p-3 bg-white border border-[#E5E0D8] rounded hover:border-[#C41E3A] transition-colors">
-                <div>
-                  <div className="font-semibold text-sm">{loc.label}</div>
-                  <div className="text-xs text-gray-500">{loc.partner}</div>
+            {groupedLocations.length > 0 ? (
+              groupedLocations.map((loc) => (
+                <div key={loc.label} className="flex items-center justify-between p-3 bg-white border border-[#E5E0D8] rounded hover:border-[#C41E3A] transition-colors">
+                  <div>
+                    <div className="font-semibold text-sm">{loc.label}</div>
+                    <div className="text-xs text-gray-500">{loc.partners.join(', ')}</div>
+                  </div>
+                  <Link href={`/approaches/${loc.slug}`} className="text-xs font-semibold text-[#C41E3A] hover:underline">
+                    {t.home.readLink}
+                  </Link>
                 </div>
-                <Link href={`/approaches/${loc.slug}`} className="text-xs font-semibold text-[#C41E3A] hover:underline">
-                  {t.home.readLink}
-                </Link>
+              ))
+            ) : (
+              <div className="p-6 bg-white border border-[#E5E0D8] rounded text-sm text-gray-500">
+                Add and publish entries under <strong>Content Manager → Partner</strong> in Strapi Admin.
               </div>
-            ))}
+            )}
           </div>
         </div>
       </section>
