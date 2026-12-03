@@ -239,8 +239,41 @@ export default function FindingsClient({ findings, initialStage }: FindingsClien
                   </p>
                 )}
 
-                <div className="mt-4 bg-[#F9F7F4] rounded p-4 h-24 flex items-center justify-center text-xs text-gray-400 italic">
-                  Chart: indicator by location · India and Nepal
+                {/* Dynamic Bar Chart from Strapi location_data */}
+                <div className="mt-5 pt-4 border-t border-[#E5E0D8]">
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+                    Indicator by location · {selectedCountry === 'All countries' ? 'India & Nepal' : selectedCountry}
+                  </div>
+                  {primaryFinding?.location_data && typeof primaryFinding.location_data === 'object' ? (
+                    <div className="space-y-2.5">
+                      {visibleLocations.map((loc) => {
+                        const rawVal = primaryFinding.location_data?.[loc.location];
+                        const numVal = rawVal !== undefined && rawVal !== null ? Number(rawVal) : null;
+                        const barWidth = numVal !== null && !Number.isNaN(numVal) ? Math.min(Math.max(numVal, 0), 100) : 0;
+
+                        return (
+                          <div key={loc.location} className="flex items-center gap-3 text-xs">
+                            <div className="w-28 flex-shrink-0 font-medium text-gray-700 truncate" title={loc.location}>
+                              {loc.location}
+                            </div>
+                            <div className="flex-1 bg-[#F0EDE8] rounded-full h-3 overflow-hidden">
+                              <div
+                                className="bg-[#C41E3A] h-full rounded-full transition-all duration-300"
+                                style={{ width: `${barWidth}%` }}
+                              />
+                            </div>
+                            <div className="w-10 text-right font-bold text-[#C41E3A]">
+                              {numVal !== null ? `${numVal}%` : '—'}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="bg-[#F9F7F4] rounded p-4 text-center text-xs text-gray-400 italic">
+                      Add <code>location_data</code> JSON in Strapi Finding to display chart
+                    </div>
+                  )}
                 </div>
               </div>
 
