@@ -32,10 +32,23 @@ export interface PolicyItem {
   pdfUrl?: string;
 }
 
+export interface ReportSectionData {
+  title: string;
+  description: string;
+  coverUrl?: string;
+  reportPdfLabel: string;
+  reportPdfUrl?: string;
+  execSummaryLabel: string;
+  execSummaryUrl?: string;
+  dataTablesLabel: string;
+  dataTablesUrl?: string;
+}
+
 interface StoriesClientProps {
   initialStories: StoryItem[];
   initialCaseStudies: CaseStudyItem[];
   initialPolicies: PolicyItem[];
+  reportData?: ReportSectionData | null;
 }
 
 const innerTabs = [
@@ -57,6 +70,7 @@ export default function StoriesClient({
   initialStories,
   initialCaseStudies,
   initialPolicies,
+  reportData,
 }: StoriesClientProps) {
   const [visibleCount, setVisibleCount] = useState(6);
   const [selectedLocation, setSelectedLocation] = useState('All locations');
@@ -284,30 +298,74 @@ export default function StoriesClient({
 
         {/* ── FULL REPORT ──────────────────────────────────── */}
         <section id="full-report" className="bg-white border border-[#E5E0D8] rounded p-8">
-          <div className="grid sm:grid-cols-2 gap-8 items-center">
-            <div>
-              <div className="bg-[#F0EDE8] rounded h-32 flex items-center justify-center mb-4 sm:mb-0">
-                <span className="text-sm text-gray-400 italic">Report cover</span>
+          {reportData ? (
+            <div className="grid sm:grid-cols-2 gap-8 items-center">
+              <div>
+                <div className="bg-[#F0EDE8] rounded h-40 flex items-center justify-center mb-4 sm:mb-0 overflow-hidden">
+                  {reportData.coverUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={reportData.coverUrl} alt={reportData.title} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-sm text-gray-400 italic">Upload report_cover in Global Settings</span>
+                  )}
+                </div>
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold mb-2">{reportData.title}</h2>
+                <p className="text-gray-600 text-sm mb-5">{reportData.description}</p>
+                <div className="flex flex-wrap gap-3">
+                  {reportData.reportPdfUrl ? (
+                    <a
+                      href={reportData.reportPdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#C41E3A] text-white text-sm font-semibold rounded hover:bg-[#9E1830] transition-colors"
+                    >
+                      <Download size={14} /> {reportData.reportPdfLabel}
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-500 text-sm font-semibold rounded cursor-not-allowed">
+                      <Download size={14} /> {reportData.reportPdfLabel}
+                    </span>
+                  )}
+
+                  {reportData.execSummaryUrl ? (
+                    <a
+                      href={reportData.execSummaryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 border border-[#E5E0D8] text-sm font-semibold rounded hover:border-[#C41E3A] hover:text-[#C41E3A] transition-colors"
+                    >
+                      {reportData.execSummaryLabel}
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 px-4 py-2 border border-[#E5E0D8] text-gray-400 text-sm font-semibold rounded cursor-not-allowed">
+                      {reportData.execSummaryLabel}
+                    </span>
+                  )}
+
+                  {reportData.dataTablesUrl ? (
+                    <a
+                      href={reportData.dataTablesUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 border border-[#E5E0D8] text-sm font-semibold rounded hover:border-[#C41E3A] hover:text-[#C41E3A] transition-colors"
+                    >
+                      {reportData.dataTablesLabel}
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 px-4 py-2 border border-[#E5E0D8] text-gray-400 text-sm font-semibold rounded cursor-not-allowed">
+                      {reportData.dataTablesLabel}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-bold mb-2">Full report &amp; data</h2>
-              <p className="text-gray-600 text-sm mb-5">
-                The complete evaluation report, a descriptive summary and data tables.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <button className="inline-flex items-center gap-2 px-4 py-2 bg-[#C41E3A] text-white text-sm font-semibold rounded hover:bg-[#9E1830] transition-colors">
-                  <Download size={14} /> Publication report – PDF
-                </button>
-                <button className="inline-flex items-center gap-2 px-4 py-2 border border-[#E5E0D8] text-sm font-semibold rounded hover:border-[#C41E3A] hover:text-[#C41E3A] transition-colors">
-                  Executive summary
-                </button>
-                <button className="inline-flex items-center gap-2 px-4 py-2 border border-[#E5E0D8] text-sm font-semibold rounded hover:border-[#C41E3A] hover:text-[#C41E3A] transition-colors">
-                  Data tables – CSV
-                </button>
-              </div>
+          ) : (
+            <div className="text-center text-sm text-gray-500">
+              Publish <strong>Global Settings</strong> in Strapi Admin to display Full report &amp; data.
             </div>
-          </div>
+          )}
         </section>
       </div>
     </div>
