@@ -289,17 +289,33 @@ export default async function HomePage() {
       {/* ── WHO IS THIS FOR ───────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <h2 className="text-2xl font-bold mb-8">{whoHeading}</h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {t.home.whoCards.map((item) => (
-            <div key={item.label} className="bg-white border border-[#E5E0D8] rounded p-5 hover:shadow-sm transition-shadow">
-              <h3 className="font-bold text-base mb-2">{item.label}</h3>
-              <p className="text-sm text-gray-600 mb-3">{item.description}</p>
-              <Link href={item.link} className="text-sm font-semibold text-[#C41E3A] hover:underline">
-                {item.linkLabel}
-              </Link>
-            </div>
-          ))}
-        </div>
+        {Array.isArray(homeData?.who_cards) && homeData.who_cards.length > 0 ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {homeData.who_cards.map((card: Record<string, any>, idx: number) => {
+              const localizedFallback = t.home.whoCards[idx];
+              const title = useStrapiText ? card.title : localizedFallback?.label || card.title;
+              const desc = useStrapiText ? card.description : localizedFallback?.description || card.description;
+              const linkLabel = useStrapiText ? card.link_label : localizedFallback?.linkLabel || card.link_label;
+              const linkUrl = card.link_url || '/';
+
+              return (
+                <div key={card.id || idx} className="bg-white border border-[#E5E0D8] rounded p-5 hover:shadow-sm transition-shadow">
+                  <h3 className="font-bold text-base mb-2">{title}</h3>
+                  <p className="text-sm text-gray-600 mb-3">{desc}</p>
+                  {linkLabel && (
+                    <Link href={linkUrl} className="text-sm font-semibold text-[#C41E3A] hover:underline">
+                      {linkLabel}
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="bg-white border border-[#E5E0D8] rounded p-6 text-sm text-gray-500">
+            Add cards under <strong>Home Page → who_cards</strong> in Strapi Admin.
+          </div>
+        )}
       </section>
     </>
   );
