@@ -206,17 +206,33 @@ export default async function HomePage() {
       <section className="bg-white border-t border-b border-[#E5E0D8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <h2 className="text-2xl font-bold mb-8">{evidenceHeading}</h2>
-          <div className="grid sm:grid-cols-3 gap-6">
-            {t.home.evidenceCards.map((item) => (
-              <div key={item.title} className="bg-[#F9F7F4] border border-[#E5E0D8] rounded p-5">
-                <h3 className="font-bold text-lg mb-2">{item.title}</h3>
-                <p className="text-sm text-gray-600 mb-4">{item.desc}</p>
-                <Link href={item.link} className="text-sm font-semibold text-[#C41E3A] hover:underline">
-                  {item.linkLabel}
-                </Link>
-              </div>
-            ))}
-          </div>
+          {Array.isArray(homeData?.evidence_cards) && homeData.evidence_cards.length > 0 ? (
+            <div className="grid sm:grid-cols-3 gap-6">
+              {homeData.evidence_cards.map((card: Record<string, any>, idx: number) => {
+                const localizedFallback = t.home.evidenceCards[idx];
+                const title = useStrapiText ? card.title : localizedFallback?.title || card.title;
+                const desc = useStrapiText ? card.description : localizedFallback?.desc || card.description;
+                const linkLabel = useStrapiText ? card.link_label : localizedFallback?.linkLabel || card.link_label;
+                const linkUrl = card.link_url || '/';
+
+                return (
+                  <div key={card.id || idx} className="bg-[#F9F7F4] border border-[#E5E0D8] rounded p-5">
+                    <h3 className="font-bold text-lg mb-2">{title}</h3>
+                    <p className="text-sm text-gray-600 mb-4">{desc}</p>
+                    {linkLabel && (
+                      <Link href={linkUrl} className="text-sm font-semibold text-[#C41E3A] hover:underline">
+                        {linkLabel}
+                      </Link>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-[#F9F7F4] border border-[#E5E0D8] rounded p-6 text-sm text-gray-500">
+              Add cards under <strong>Home Page → evidence_cards</strong> in Strapi Admin.
+            </div>
+          )}
         </div>
       </section>
 

@@ -235,3 +235,19 @@ export async function getWhatWorks(locale = 'en') {
   }
   return res?.data ?? [];
 }
+
+export async function getRecommendations(locale = 'en') {
+  let res = await fetchAPI<{ data: Record<string, any>[] }>('/recommendations', {
+    populate: '*',
+    sort: 'order:asc',
+    locale,
+  });
+  if ((!res?.data || res.data.length === 0) && locale !== 'en') {
+    res = await fetchAPI<{ data: Record<string, any>[] }>('/recommendations', {
+      populate: '*',
+      sort: 'order:asc',
+      locale: 'en',
+    });
+  }
+  return res?.data ?? [];
+}
