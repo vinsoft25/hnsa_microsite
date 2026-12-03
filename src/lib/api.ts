@@ -73,15 +73,19 @@ export async function getAboutPage(locale = 'en') {
 }
 
 export async function getGlobalSettings(locale = 'en') {
-  let res = await fetchAPI<{ data: Record<string, any> }>('/global-setting', {
+  const params = {
     'populate[menu_items][populate]': 'children',
     'populate[logo]': 'true',
+    'populate[report_cover]': 'true',
+    'populate[report_pdf]': 'true',
+    'populate[executive_summary_file]': 'true',
+    'populate[data_tables_csv]': 'true',
     locale,
-  });
+  };
+  let res = await fetchAPI<{ data: Record<string, any> }>('/global-setting', params);
   if (!res?.data && locale !== 'en') {
     res = await fetchAPI<{ data: Record<string, any> }>('/global-setting', {
-      'populate[menu_items][populate]': 'children',
-      'populate[logo]': 'true',
+      ...params,
       locale: 'en',
     });
   }

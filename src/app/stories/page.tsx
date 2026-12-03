@@ -1,5 +1,5 @@
-import StoriesClient, { StoryItem, CaseStudyItem, PolicyItem } from '@/components/StoriesClient';
-import { getStories, getCaseStudies, getPolicies, getStrapiMediaUrl } from '@/lib/api';
+import StoriesClient, { StoryItem, CaseStudyItem, PolicyItem, ReportSectionData } from '@/components/StoriesClient';
+import { getStories, getCaseStudies, getPolicies, getGlobalSettings, getStrapiMediaUrl } from '@/lib/api';
 import { getServerLocale } from '@/lib/locale-server';
 
 const audienceLabels: Record<string, string> = {
@@ -10,10 +10,11 @@ const audienceLabels: Record<string, string> = {
 
 export default async function StoriesPage() {
   const locale = await getServerLocale();
-  const [strapiStories, strapiCases, strapiPolicies] = await Promise.all([
+  const [strapiStories, strapiCases, strapiPolicies, globalSettings] = await Promise.all([
     getStories(undefined, locale),
     getCaseStudies(locale),
     getPolicies(locale),
+    getGlobalSettings(locale),
   ]);
 
   const stories: StoryItem[] = strapiStories.map((s) => ({
@@ -42,11 +43,28 @@ export default async function StoriesPage() {
     pdfUrl: getStrapiMediaUrl(p.pdf_file),
   }));
 
+  const reportData: ReportSectionData | null = globalSettings
+    ? {
+        title: globalSettings.report_title || 'Full report & data',
+        description:
+          globalSettings.report_description ||
+          'The complete evaluation report, a descriptive summary and data tables.',
+        coverUrl: getStrapiMediaUrl(globalSettings.report_cover),
+        reportPdfLabel: globalSettings.report_pdf_label || 'Publication report – PDF',
+        reportPdfUrl: getStrapiMediaUrl(globalSettings.report_pdf),
+        execSummaryLabel: globalSettings.executive_summary_label || 'Executive summary',
+        execSummaryUrl: getStrapiMediaUrl(globalSettings.executive_summary_file),
+        dataTablesLabel: globalSettings.data_tables_label || 'Data tables – CSV',
+        dataTablesUrl: getStrapiMediaUrl(globalSettings.data_tables_csv),
+      }
+    : null;
+
   return (
     <StoriesClient
       initialStories={stories}
       initialCaseStudies={caseStudies}
       initialPolicies={policies}
+      reportData={reportData}
     />
   );
 }
