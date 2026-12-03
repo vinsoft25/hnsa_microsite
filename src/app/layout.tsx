@@ -3,7 +3,13 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import DraftBanner from '@/components/DraftBanner';
-import { LanguageProvider, DynamicHeaderConfig, DynamicMenuItem } from '@/components/LanguageContext';
+import {
+  LanguageProvider,
+  DynamicHeaderConfig,
+  DynamicMenuItem,
+  DynamicFooterConfig,
+  DynamicFooterColumn,
+} from '@/components/LanguageContext';
 import { SITE_NAME, SITE_TAGLINE, ORG_NAME } from '@/lib/constants';
 import { getServerLocale } from '@/lib/locale-server';
 import { getLocales, getGlobalSettings, getStrapiMediaUrl } from '@/lib/api';
@@ -32,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   ]);
 
   let headerConfig: DynamicHeaderConfig | undefined;
+  let footerConfig: DynamicFooterConfig | undefined;
 
   if (globalSettings) {
     const needsAutoTranslate = locale !== 'en' && globalSettings.locale !== locale;
@@ -89,6 +96,38 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         : undefined,
       quickExitUrl: globalSettings.quick_exit_url || 'https://www.google.com',
     };
+
+    const rawFooterCols: Array<Record<string, any>> = Array.isArray(globalSettings.footer_columns)
+      ? globalSettings.footer_columns
+      : [];
+
+    const footerColumns: DynamicFooterColumn[] = await Promise.all(
+      rawFooterCols.map(async (col) => ({
+        title: await translateLabel(col.title),
+        links: Array.isArray(col.links)
+          ? await Promise.all(
+              col.links.map(async (lnk: Record<string, any>) => ({
+                label: await translateLabel(lnk.label),
+                href: lnk.href || '/',
+                external: Boolean(lnk.external),
+              }))
+            )
+          : [],
+      }))
+    );
+
+    footerConfig = {
+      logoUrl: getStrapiMediaUrl(globalSettings.logo),
+      tagline: globalSettings.footer_tagline
+        ? await translateLabel(globalSettings.footer_tagline)
+        : undefined,
+      columns: footerColumns,
+      copyrightText: globalSettings.copyright_text || undefined,
+      backLabel: globalSettings.footer_back_label
+        ? await translateLabel(globalSettings.footer_back_label)
+        : undefined,
+      backUrl: globalSettings.footer_back_url || 'https://hnsatrust.org',
+    };
   }
 
   return (
@@ -99,6 +138,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           initialLocales={locales}
           initialTranslations={translations}
           initialHeaderConfig={headerConfig}
+          initialFooterConfig={footerConfig}
         >
           <DraftBanner />
           <Header />

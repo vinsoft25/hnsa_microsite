@@ -75,6 +75,7 @@ export async function getAboutPage(locale = 'en') {
 export async function getGlobalSettings(locale = 'en') {
   const params = {
     'populate[menu_items][populate]': 'children',
+    'populate[footer_columns][populate]': 'links',
     'populate[logo]': 'true',
     'populate[report_cover]': 'true',
     'populate[report_pdf]': 'true',

@@ -24,12 +24,33 @@ export interface DynamicHeaderConfig {
   quickExitUrl?: string;
 }
 
+export interface DynamicFooterLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface DynamicFooterColumn {
+  title: string;
+  links: DynamicFooterLink[];
+}
+
+export interface DynamicFooterConfig {
+  logoUrl?: string;
+  tagline?: string;
+  columns?: DynamicFooterColumn[];
+  copyrightText?: string;
+  backLabel?: string;
+  backUrl?: string;
+}
+
 interface LanguageContextValue {
   locale: string;
   locales: LocaleOption[];
   setLocale: (code: string) => void;
   t: TranslationDict;
   headerConfig?: DynamicHeaderConfig;
+  footerConfig?: DynamicFooterConfig;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
@@ -45,12 +66,14 @@ export function LanguageProvider({
   initialLocales = DEFAULT_LOCALES,
   initialTranslations,
   initialHeaderConfig,
+  initialFooterConfig,
 }: {
   children: React.ReactNode;
   initialLocale?: string;
   initialLocales?: LocaleOption[];
   initialTranslations?: TranslationDict;
   initialHeaderConfig?: DynamicHeaderConfig;
+  initialFooterConfig?: DynamicFooterConfig;
 }) {
   const router = useRouter();
   const [locale, setLocaleState] = useState(initialLocale);
@@ -78,6 +101,7 @@ export function LanguageProvider({
         setLocale,
         t: initialTranslations || getTranslations(locale),
         headerConfig: initialHeaderConfig,
+        footerConfig: initialFooterConfig,
       }}
     >
       {children}
