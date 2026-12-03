@@ -7,36 +7,6 @@ import { getHomePage, getStories, getFindings, getPartners, getStrapiMediaUrl } 
 import { getServerLocale } from '@/lib/locale-server';
 import { getTranslationsAsync } from '@/lib/auto-translate';
 
-const fallbackStories = [
-  {
-    id: 1,
-    title: 'Story headline',
-    quote: 'Pull quote from the story.',
-    slug: 'story-1',
-    location: 'Ahmedabad',
-    pathwayStage: 'awareness',
-    partner: 'IASEW',
-  },
-  {
-    id: 2,
-    title: 'Story headline',
-    quote: 'Short quote.',
-    slug: 'story-2',
-    location: 'Delhi',
-    pathwayStage: 'confidence',
-    partner: 'SEWA Bharat',
-  },
-  {
-    id: 3,
-    title: 'Story headline',
-    quote: 'Short quote.',
-    slug: 'story-3',
-    location: 'Bihar',
-    pathwayStage: 'reporting',
-    partner: 'SEWA Bharat',
-  },
-];
-
 export default async function HomePage() {
   const locale = await getServerLocale();
   const t = await getTranslationsAsync(locale);
@@ -106,19 +76,16 @@ export default async function HomePage() {
   const voicesSubheading = (useStrapiText && homeData?.voices_subheading) || t.home.voicesSubheading;
   const whoHeading = (useStrapiText && homeData?.who_heading) || t.home.whoHeading;
 
-  const stories =
-    strapiStories.length > 0
-      ? strapiStories.map((s) => ({
-          id: s.id,
-          title: s.title,
-          quote: s.quote || s.summary || '',
-          slug: s.slug,
-          location: s.location,
-          pathwayStage: s.pathway_stage,
-          partner: s.partner?.name,
-          imageUrl: getStrapiMediaUrl(s.photo),
-        }))
-      : fallbackStories;
+  const stories = strapiStories.map((s) => ({
+    id: s.id,
+    title: s.title,
+    quote: s.quote || s.summary || '',
+    slug: s.slug,
+    location: s.location,
+    pathwayStage: s.pathway_stage,
+    partner: s.partner?.name,
+    imageUrl: getStrapiMediaUrl(s.photo),
+  }));
 
   return (
     <>
@@ -298,11 +265,17 @@ export default async function HomePage() {
           <h2 className="text-2xl font-bold mb-2">{voicesHeading}</h2>
           <p className="text-gray-600 mb-8 text-sm">{voicesSubheading}</p>
 
-          <div className="grid sm:grid-cols-3 gap-5 mb-6">
-            {stories.map((story) => (
-              <StoryCard key={story.id} {...story} />
-            ))}
-          </div>
+          {stories.length > 0 ? (
+            <div className="grid sm:grid-cols-3 gap-5 mb-6">
+              {stories.map((story) => (
+                <StoryCard key={story.id} {...story} />
+              ))}
+            </div>
+          ) : (
+            <div className="bg-[#F9F7F4] border border-[#E5E0D8] rounded p-6 mb-6 text-sm text-gray-500">
+              Add and publish entries under <strong>Content Manager → Story</strong> in Strapi Admin.
+            </div>
+          )}
 
           <Link
             href="/stories"
