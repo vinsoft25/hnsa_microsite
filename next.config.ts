@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'hnsaadmin.qnvert.com',
+        pathname: '/uploads/**',
+      },
+      {
+        protocol: 'https',
         hostname: '*.strapiapp.com',
         pathname: '/uploads/**',
       },
